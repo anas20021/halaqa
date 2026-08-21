@@ -19,6 +19,20 @@ class AppUser {
     this.accessibleFeatures = const [],
   });
 
+  AppUser copyWith({
+    String? name,
+    String? profileImageUrl,
+  }) {
+    return AppUser(
+      id: id,
+      name: name ?? this.name,
+      username: username,
+      role: role,
+      profileImageUrl: profileImageUrl ?? this.profileImageUrl,
+      accessibleFeatures: accessibleFeatures,
+    );
+  }
+
   Map<String, dynamic> toMap() {
     return {
       'id': id,

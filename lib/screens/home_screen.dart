@@ -18,6 +18,7 @@ import 'package:halaqa/screens/finance_screen.dart';
 import 'package:halaqa/screens/reports_screen.dart';
 import 'package:halaqa/screens/exams_screen.dart';
 import 'package:halaqa/screens/golden_record_screen.dart';
+import 'package:halaqa/screens/profile_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -453,7 +454,9 @@ class HomeScreen extends StatelessWidget {
         title: 'الملف الشخصي',
         icon: Icons.person,
         backgroundColor: AppTheme.secondaryGold,
-        onTap: () {},
+        onTap: () {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfileScreen()));
+        },
       ),
       DashboardCard(
         title: 'الاختبارات',

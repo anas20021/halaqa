@@ -7,6 +7,8 @@ import 'package:halaqa/utils/app_features.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthProvider extends ChangeNotifier {
+  static const String _localAdminId = 'admin_local';
+
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
@@ -92,7 +94,7 @@ class AuthProvider extends ChangeNotifier {
       if (!firestoreAvailable || query == null) {
         if (username == 'admin' && password == 'admin123') {
           _currentUser = AppUser(
-            id: 'admin_local',
+            id: _localAdminId,
             name: 'المدير',
             username: 'admin',
             role: UserRole.admin,
@@ -210,6 +212,51 @@ class AuthProvider extends ChangeNotifier {
     } catch (e) {
       debugPrint('Create admin error: $e');
       return false;
+    }
+  }
+
+  Future<void> updateProfile({required String name}) async {
+    final user = _currentUser;
+    if (user == null) throw 'لا يوجد مستخدم مسجل الدخول';
+    if (user.id == _localAdminId) throw 'لا يمكن تعديل حساب المدير المحلي المؤقت';
+
+    await _db.collection('users').doc(user.id).update({'name': name});
+    _currentUser = user.copyWith(name: name);
+    notifyListeners();
+  }
+
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final user = _currentUser;
+    if (user == null) throw 'لا يوجد مستخدم مسجل الدخول';
+    if (user.id == _localAdminId) throw 'لا يمكن تغيير كلمة مرور المدير المحلي المؤقت';
+
+    final doc = await _db.collection('users').doc(user.id).get();
+    final storedPassword = doc.data()?['password'];
+
+    final authUser = _auth.currentUser;
+    if (authUser != null && authUser.email != null) {
+      try {
+        await authUser.reauthenticateWithCredential(
+          EmailAuthProvider.credential(email: authUser.email!, password: currentPassword),
+        );
+        await authUser.updatePassword(newPassword);
+      } on FirebaseAuthException catch (e) {
+        // الحساب قد لا يكون مزامناً مع Auth، نتحقق من كلمة المرور المخزنة كحل بديل
+        debugPrint('Auth password change failed: $e');
+        if (storedPassword != currentPassword) throw 'كلمة المرور الحالية غير صحيحة';
+      }
+    } else if (storedPassword != currentPassword) {
+      throw 'كلمة المرور الحالية غير صحيحة';
+    }
+
+    await _db.collection('users').doc(user.id).update({'password': newPassword});
+
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getString('saved_username') != null) {
+      await _saveSession(user.username, newPassword);
     }
   }
 

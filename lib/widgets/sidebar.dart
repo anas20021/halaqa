@@ -13,6 +13,7 @@ import 'package:halaqa/screens/reports_screen.dart';
 import 'package:halaqa/screens/golden_record_screen.dart';
 import 'package:halaqa/widgets/teacher_dialog.dart';
 import 'package:halaqa/screens/user_list_screen.dart';
+import 'package:halaqa/screens/profile_screen.dart';
 
 class Sidebar extends StatelessWidget {
   const Sidebar({super.key});
@@ -202,12 +203,13 @@ class Sidebar extends StatelessWidget {
                     onTap: () {},
                   ),
                 const Divider(),
-                if (hasFeature('الملف الشخصي'))
-                  _SidebarItem(
-                    icon: Icons.person_outline,
-                    label: 'الملف الشخصي',
-                    onTap: () {},
-                  ),
+                _SidebarItem(
+                  icon: Icons.person_outline,
+                  label: 'الملف الشخصي',
+                  onTap: () {
+                    Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const ProfileScreen()));
+                  },
+                ),
                 _SidebarItem(
                   icon: Icons.logout,
                   label: 'تسجيل الخروج',
