@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1097300365147",
+    "project_id": "halaqa-17687",
+    "storage_bucket": "halaqa-17687.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1097300365147:android:0ca9b0fd4545f967f7947e",
+        "android_client_info": {
+          "package_name": "com.halaqa.quranapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyByC2aVoLfh-rw8lPDj-QLyZxCc888A83s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
